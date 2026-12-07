@@ -1,0 +1,55 @@
+---
+import Breadcrumb from "@/components/Breadcrumb.astro"
+import ProjectCard from "@/components/projects/ProjectCard.astro"
+import Base from "@/layouts/Base.astro"
+import { getProjects } from "@/lib/projects"
+
+const projects = await getProjects()
+---
+
+<Base
+  title="Projects"
+  description="Case studies of things Alia has built: architecture, decisions and results."
+  monochrome
+>
+  <div class="col">
+    <Breadcrumb items={[{ label: "Projects" }]} />
+
+    <header class="head">
+      <h1 class="page-title">Projects</h1>
+      <p class="secondary">
+        Case studies: the problem, my role, the architecture and what I'd study
+        next.
+      </p>
+    </header>
+
+    <div class="cards">
+      {projects.map((p, i) => (
+        <ProjectCard project={p} index={i} eager={i === 0} />
+      ))}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .head {
+    margin-top: var(--s-48);
+    margin-bottom: var(--s-32);
+  }
+
+  .page-title {
+    font-size: var(--fs-20);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    margin-bottom: var(--s-4);
+  }
+
+  .head .secondary {
+    font-size: var(--fs-13);
+  }
+
+  .cards {
+    display: grid;
+    gap: var(--s-48);
+  }
+</style>

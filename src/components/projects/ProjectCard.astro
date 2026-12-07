@@ -1,0 +1,174 @@
+---
+/**
+ * Project card: cover media (looping video or image) in a frame, then
+ * "Name — role" and one plain sentence. 680px wide on desktop, so it extends
+ * 30px past the text column on each side; the caption stays aligned with the
+ * column. Hover: a soft --surface frame and a 2px lift.
+ */
+import { getImage, Picture } from "astro:assets"
+
+import type { Project } from "@/lib/projects"
+
+interface Props {
+  project: Project
+  /** Load the cover immediately (first card near the top of the page). */
+  eager?: boolean
+  index?: number
+}
+
+const { project, eager = false, index = 0 } = Astro.props
+const { title, role, summary, cover, coverAlt, coverVideo } = project.data
+const poster =
+  cover && coverVideo
+    ? await getImage({ src: cover, width: 1360, format: "webp" })
+    : undefined
+---
+
+<article class="pcard" data-reveal style={`--i:${index}`}>
+  <a class="pcard-link" href={`/projects/${project.id}`}>
+    <div class="pcard-media">
+      {coverVideo ? (
+        <video
+          class="pcard-img"
+          poster={poster?.src}
+          width={cover?.width}
+          height={cover?.height}
+          preload="none"
+          muted
+          loop
+          playsinline
+          data-autoplay
+          aria-hidden="true"
+        >
+          <source
+            src={coverVideo}
+            type={coverVideo.endsWith(".webm") ? "video/webm" : "video/mp4"}
+          />
+        </video>
+      ) : cover ? (
+        <Picture
+          class="pcard-img"
+          src={cover}
+          alt=""
+          formats={["avif", "webp"]}
+          widths={[680, 1360]}
+          sizes="(min-width: 728px) 680px, 100vw"
+          loading={eager ? "eager" : "lazy"}
+        />
+      ) : (
+        <div class="pcard-empty mono" aria-hidden="true">
+          {title}
+        </div>
+      )}
+    </div>
+    <p class="pcard-caption">
+      <span class="pcard-name">{title}</span>
+      <span class="pcard-role"> — {role}</span>
+    </p>
+    <p class="pcard-summary">{summary}</p>
+    {coverAlt && <span class="visually-hidden">Cover: {coverAlt}</span>}
+  </a>
+</article>
+
+<script>
+  import "@/scripts/media"
+</script>
+
+<style>
+  .pcard {
+    position: relative;
+  }
+
+  @media (min-width: 728px) {
+    .pcard {
+      margin-inline: calc((var(--w-text) - var(--w-wide)) / 2);
+    }
+    .pcard-caption,
+    .pcard-summary {
+      padding-inline: calc((var(--w-wide) - var(--w-text)) / 2);
+    }
+  }
+
+  .pcard-link {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    border-radius: var(--r-lg);
+    transition: transform var(--dur-med) var(--ease-out);
+  }
+
+  /* The soft grey frame that appears on hover */
+  .pcard-link::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    z-index: -1;
+    border-radius: calc(var(--r-lg) + 8px);
+    background: var(--surface);
+    opacity: 0;
+    transition: opacity var(--dur-med) var(--ease-out);
+  }
+
+  .pcard-link:hover {
+    transform: translateY(-2px);
+  }
+
+  .pcard-link:hover::before {
+    opacity: 1;
+  }
+
+  .pcard-media {
+    aspect-ratio: 16 / 10;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    overflow: hidden;
+    transition: box-shadow var(--dur-med) var(--ease-out);
+  }
+
+  .pcard-link:hover .pcard-media {
+    box-shadow: var(--shadow-card);
+  }
+
+  .pcard-media :global(img),
+  .pcard-img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .pcard-empty {
+    display: grid;
+    place-items: center;
+    block-size: 100%;
+    font-size: var(--fs-13);
+    color: var(--text-3);
+  }
+
+  .pcard-caption {
+    margin-top: var(--s-12);
+    font-size: var(--fs-14);
+    line-height: 1.5;
+  }
+
+  .pcard-name {
+    font-weight: var(--fw-medium);
+  }
+
+  .pcard-role,
+  .pcard-summary {
+    color: var(--text-2);
+  }
+
+  .pcard-summary {
+    font-size: var(--fs-13);
+    line-height: 1.5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pcard-link:hover {
+      transform: none;
+    }
+  }
+</style>

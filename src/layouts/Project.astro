@@ -1,0 +1,251 @@
+---
+/**
+ * Project case study. Same frame as a writing post (header, rail, centred
+ * column) plus cover media, stack chips, links and related writing.
+ */
+import "katex/dist/katex.min.css"
+import "@/styles/prose.css"
+import "@/styles/article.css"
+import { getImage, Picture } from "astro:assets"
+import { render } from "astro:content"
+
+import Breadcrumb from "@/components/Breadcrumb.astro"
+import { mdxComponents } from "@/components/mdx"
+import Toast from "@/components/Toast.astro"
+import SectionNav from "@/components/writing/SectionNav.astro"
+import WritingList from "@/components/writing/WritingList.astro"
+import Base from "@/layouts/Base.astro"
+import { linkLabels, type Project, statusLabel } from "@/lib/projects"
+import { getPosts, getSections } from "@/lib/writing"
+
+interface Props {
+  project: Project
+  prev?: Project
+  next?: Project
+}
+
+const { project, prev, next } = Astro.props
+const { data } = project
+const { Content, headings } = await render(project)
+const { sections, introSeconds } = getSections(project.body ?? "", headings)
+
+const related = (await getPosts()).filter((p) =>
+  p.data.projects.some((r) => r.id === project.id)
+)
+const links = (Object.keys(linkLabels) as (keyof typeof linkLabels)[])
+  .filter((k) => data.links[k])
+  .map((k) => ({ label: linkLabels[k], href: data.links[k]! }))
+const sourcePrivate = !data.links.repo
+
+const poster =
+  data.cover && data.coverVideo
+    ? await getImage({ src: data.cover, width: 1240, format: "webp" })
+    : undefined
+---
+
+<Base
+  title={data.title}
+  description={data.summary}
+  ogImage={`/og/projects/${project.id}.png`}
+  noindex={data.draft}
+  monochrome
+>
+  <div class="post-fade" aria-hidden="true"></div>
+
+  <div class="post-grid">
+    <SectionNav
+      title={data.title}
+      sections={sections}
+      introSeconds={introSeconds}
+    />
+
+    <article class="post">
+      <header class="post-header">
+        <div class="post-bar">
+          <Breadcrumb
+            items={[
+              { label: "Projects", href: "/projects" },
+              { label: data.title },
+            ]}
+          />
+          <button
+            type="button"
+            class="icon-btn"
+            aria-label="Copy link to this project"
+            data-copy-link
+          >
+            <svg
+              viewBox="0 0 20 20"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5l-1 1"></path>
+              <path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1-1"></path>
+            </svg>
+          </button>
+        </div>
+
+        {(data.stack.length > 0 || sourcePrivate) && (
+          <ul role="list" class="chips" aria-label="Stack">
+            {data.stack.map((s) => (
+              <li>
+                <span class="chip">{s}</span>
+              </li>
+            ))}
+            {sourcePrivate && (
+              <li>
+                <span class="chip chip-private">Source private</span>
+              </li>
+            )}
+          </ul>
+        )}
+        <h1 class="post-title">{data.title}</h1>
+        <p class="abstract">{data.summary}</p>
+
+        <div class="post-meta">
+          <p class="meta">
+            {data.year}
+            <span aria-hidden="true"> · </span>
+            {data.role}
+            <span aria-hidden="true"> · </span>
+            <span class="status">
+              <span class="status-dot" data-status={data.status}></span>
+              {statusLabel[data.status]}
+            </span>
+            {data.draft && (
+              <>
+                <span aria-hidden="true"> · </span>Draft
+              </>
+            )}
+          </p>
+          {data.highlight && <p class="highlight">{data.highlight}</p>}
+        </div>
+
+        {links.length > 0 && (
+          <div class="post-actions">
+            {links.map((l) => (
+              <a class="btn" href={l.href}>
+                {l.label}
+              </a>
+            ))}
+          </div>
+        )}
+
+        {data.cover && (
+          <div class="hero">
+            {data.coverVideo ? (
+              <video
+                class="hero-media"
+                poster={poster?.src}
+                width={data.cover.width}
+                height={data.cover.height}
+                preload="none"
+                muted
+                loop
+                playsinline
+                data-autoplay
+                aria-label={data.coverAlt || undefined}
+              >
+                <source
+                  src={data.coverVideo}
+                  type={
+                    data.coverVideo.endsWith(".webm")
+                      ? "video/webm"
+                      : "video/mp4"
+                  }
+                />
+              </video>
+            ) : (
+              <Picture
+                class="hero-media"
+                src={data.cover}
+                alt={data.coverAlt}
+                formats={["avif", "webp"]}
+                widths={[620, 1240]}
+                sizes="(min-width: 680px) 620px, 100vw"
+                loading="eager"
+                fetchpriority="high"
+              />
+            )}
+          </div>
+        )}
+      </header>
+
+      <div class="prose" data-article-body>
+        <Content components={mdxComponents} />
+      </div>
+
+      <footer class="post-end">
+        {related.length > 0 && (
+          <section aria-labelledby="related-writing">
+            <h2 id="related-writing" class="end-label">
+              Related writing
+            </h2>
+            <WritingList posts={related} />
+          </section>
+        )}
+
+        {(prev || next) && (
+          <nav class="prevnext" aria-label="More projects">
+            {prev ? (
+              <a class="pn" href={`/projects/${prev.id}`} rel="prev">
+                <span class="pn-dir">← Previous</span>
+                <span class="pn-title">{prev.data.title}</span>
+              </a>
+            ) : (
+              <span />
+            )}
+            {next && (
+              <a class="pn pn-next" href={`/projects/${next.id}`} rel="next">
+                <span class="pn-dir">Next →</span>
+                <span class="pn-title">{next.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )}
+      </footer>
+    </article>
+  </div>
+
+  <Toast />
+</Base>
+
+<script>
+  import "@/scripts/copy"
+  import "@/scripts/media"
+</script>
+
+<style>
+  .highlight {
+    font-size: var(--fs-13);
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .highlight::before {
+    content: "✦ ";
+    color: var(--text-3);
+  }
+
+  .chip-private {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  .hero-media,
+  .hero :global(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  #related-writing {
+    margin-bottom: var(--s-12);
+  }
+</style>
