@@ -1,8 +1,10 @@
 name: Deploy to GitHub Pages
 
+# Deploying is paused: this only runs when started by hand from the Actions
+# tab ("Run workflow"). To deploy on every push again, add back:
+#   push:
+#     branches: [main]
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
