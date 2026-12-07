@@ -1,0 +1,153 @@
+---
+import Breadcrumb from "@/components/Breadcrumb.astro"
+import ProjectCard from "@/components/projects/ProjectCard.astro"
+import SetupPreview from "@/components/setup/SetupPreview.astro"
+import WritingList from "@/components/writing/WritingList.astro"
+import { site } from "@/data/site"
+import Base from "@/layouts/Base.astro"
+import { getProjects } from "@/lib/projects"
+import { getPosts } from "@/lib/writing"
+
+// The three most recent pieces of writing, and up to three featured projects.
+const posts = (await getPosts()).slice(0, 3)
+// Intro: one entry per line. A line is either plain text or a list of parts,
+// where strings are text and objects become pill links. Parts are listed
+// separately so no stray space appears before punctuation after a link.
+type Part = string | { label: string; href: string }
+const intro: (string | Part[])[] = [
+  "I write code yet think like a designer.",
+  "I speedrun hackathons, and I care about how technology feels to use, especially between people and AI: interfaces that explain themselves and products that don't need a manual.",
+  "Currently into → post-quantum signatures · ZK proofs · agent-to-agent payments",
+  [
+    "Read my ",
+    { label: "Writing", href: "/writing" },
+    ", see the ",
+    { label: "Projects", href: "/projects" },
+    ", my ",
+    { label: "CV", href: "/cv" },
+    ", or ",
+    { label: "email me", href: `mailto:${site.email}` },
+    ".",
+  ],
+]
+
+const projects = (await getProjects())
+  .filter((p) => p.data.featured)
+  .slice(0, 3)
+---
+
+<Base monochrome>
+  <div class="col">
+    <header class="home-head">
+      <Breadcrumb />
+      <p class="descriptor">{site.descriptor}</p>
+    </header>
+
+    <!-- Intro: edit the `intro` list in the frontmatter above. -->
+    <div class="intro">
+      {intro.map((line) => (
+        <p>
+          {(typeof line === "string" ? [line] : line).map((part) =>
+            typeof part === "string" ? (
+              part
+            ) : (
+              <a class="pill-link" href={part.href}>
+                {part.label}
+              </a>
+            )
+          )}
+        </p>
+      ))}
+    </div>
+
+    <section class="home-section" aria-labelledby="h-writing">
+      <h2 id="h-writing" class="section-label">
+        Writing
+      </h2>
+      {posts.length ? (
+        <WritingList posts={posts} />
+      ) : (
+        <p class="secondary empty">Nothing published yet.</p>
+      )}
+      <a class="more link" href="/writing">
+        All writing →
+      </a>
+    </section>
+
+    <section class="home-section" aria-labelledby="h-projects">
+      <h2 id="h-projects" class="section-label">
+        Projects
+      </h2>
+      <div class="cards">
+        {projects.map((p, i) => (
+          <ProjectCard project={p} index={i} />
+        ))}
+      </div>
+      <a class="more link" href="/projects">
+        All projects →
+      </a>
+    </section>
+
+    <section class="home-section" aria-labelledby="h-setup">
+      <h2 id="h-setup" class="section-label">
+        Setup
+      </h2>
+      <SetupPreview />
+      <a class="more link" href="/setup">
+        Full setup →
+      </a>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .descriptor {
+    font-size: var(--fs-14);
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+
+  .intro {
+    margin-top: var(--s-32);
+    font-size: var(--fs-14);
+    line-height: 1.8;
+    color: var(--text);
+    display: grid;
+    gap: var(--s-8);
+  }
+
+  .intro :global(.pill-link) {
+    font-size: var(--fs-13);
+  }
+
+  .home-section {
+    margin-top: var(--section-gap);
+  }
+
+  .section-label {
+    font-size: var(--fs-13);
+    font-weight: var(--fw-medium);
+    color: var(--text-3);
+    margin-bottom: var(--s-12);
+  }
+
+  .cards {
+    display: grid;
+    gap: var(--s-48);
+  }
+
+  .more {
+    display: inline-block;
+    margin-top: var(--s-16);
+    font-size: var(--fs-13);
+    color: var(--text-2);
+  }
+
+  .home-section:has(.cards) .more {
+    margin-top: var(--s-32);
+  }
+
+  .empty {
+    font-size: var(--fs-13);
+  }
+</style>
