@@ -9,6 +9,8 @@
   "files.associations": { "*.mdx": "mdx" },
   "js/ts.tsdk.path": "node_modules/typescript/lib",
   "conventionalCommits.scopes": [
-    "Setup"
+    "Setup",
+    "Sections",
+    "Placeholders"
   ]
 }

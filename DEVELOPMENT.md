@@ -65,8 +65,8 @@ pnpm build
 pnpm verify:external
 ```
 
-A pre-commit hook (husky + lint-staged) runs ESLint and Prettier on staged
-files.
+There are no commit hooks. Run these checks yourself before committing; CI
+runs them on every push.
 
 ## Notes
 
