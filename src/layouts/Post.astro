@@ -1,0 +1,193 @@
+---
+import "katex/dist/katex.min.css"
+import "@/styles/prose.css"
+import "@/styles/article.css"
+import { Image } from "astro:assets"
+import { render } from "astro:content"
+
+import Breadcrumb from "@/components/Breadcrumb.astro"
+import { mdxComponents } from "@/components/mdx"
+import Toast from "@/components/Toast.astro"
+import CiteThis from "@/components/writing/CiteThis.astro"
+import SectionNav from "@/components/writing/SectionNav.astro"
+import { site } from "@/data/site"
+import Base from "@/layouts/Base.astro"
+import {
+  citation,
+  getSections,
+  longDate,
+  type Post,
+  topicLabel,
+} from "@/lib/writing"
+
+interface Props {
+  post: Post
+  prev?: Post
+  next?: Post
+}
+
+const { post, prev, next } = Astro.props
+const { data } = post
+const { Content, headings } = await render(post)
+const { sections, introSeconds } = getSections(post.body ?? "", headings)
+const minutes = Math.max(
+  1,
+  Math.round((introSeconds + sections.reduce((a, s) => a + s.seconds, 0)) / 60)
+)
+const url = new URL(`/writing/${post.id}/`, Astro.site ?? site.url).href
+const cite = citation(post, url)
+---
+
+<Base
+  title={data.title}
+  description={data.description}
+  ogType="article"
+  ogImage={`/og/writing/${post.id}.png`}
+  published={data.date.toISOString()}
+  modified={data.updated?.toISOString()}
+  noindex={data.status === "draft"}
+  monochrome
+>
+  <div class="post-fade" aria-hidden="true"></div>
+
+  <div class="post-grid">
+    <SectionNav
+      title={data.title}
+      sections={sections}
+      introSeconds={introSeconds}
+    />
+
+    <article class="post">
+      <header class="post-header">
+        <div class="post-bar">
+          <Breadcrumb
+            items={[
+              { label: "Writing", href: "/writing" },
+              { label: data.title },
+            ]}
+          />
+          <button
+            type="button"
+            class="icon-btn"
+            aria-label="Copy link to this post"
+            data-copy-link
+          >
+            <svg
+              viewBox="0 0 20 20"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5l-1 1"></path>
+              <path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1-1"></path>
+            </svg>
+          </button>
+        </div>
+
+        {data.topics.length > 0 && (
+          <ul role="list" class="chips" aria-label="Topics">
+            {data.topics.map((t) => (
+              <li>
+                <a class="chip" href={`/writing/topic/${t}`}>
+                  {topicLabel(t)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        <h1 class="post-title">{data.title}</h1>
+        <p class="abstract">{data.description}</p>
+
+        <div class="post-meta">
+          <p class="meta">
+            <time datetime={data.date.toISOString()}>
+              {longDate(data.date)}
+            </time>
+            <span aria-hidden="true"> · </span>
+            {minutes} min read
+            <span aria-hidden="true"> · </span>
+            <span class="status">
+              <span class="status-dot" data-status={data.status}></span>
+              {data.status === "draft" ? "Draft" : "Published"}
+            </span>
+            {data.updated && (
+              <>
+                <span aria-hidden="true"> · </span>
+                Updated{" "}
+                <time datetime={data.updated.toISOString()}>
+                  {longDate(data.updated)}
+                </time>
+              </>
+            )}
+          </p>
+        </div>
+
+        {(data.doi || data.code) && (
+          <div class="post-actions">
+            {data.doi && (
+              <a class="btn" href={`https://doi.org/${data.doi}`}>
+                DOI
+              </a>
+            )}
+            {data.code && (
+              <a class="btn" href={data.code}>
+                Code
+              </a>
+            )}
+          </div>
+        )}
+
+        {data.hero && (
+          <div class="hero">
+            <Image
+              src={data.hero}
+              alt={data.heroAlt ?? ""}
+              widths={[620, 1240]}
+              sizes="(min-width: 680px) 620px, 100vw"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </div>
+        )}
+      </header>
+
+      <div class="prose" data-article-body>
+        <Content components={mdxComponents} />
+      </div>
+
+      <footer class="post-end">
+        <CiteThis plain={cite.plain} bib={cite.bib} />
+
+        {(prev || next) && (
+          <nav class="prevnext" aria-label="More writing">
+            {prev ? (
+              <a class="pn" href={`/writing/${prev.id}`} rel="prev">
+                <span class="pn-dir">← Previous</span>
+                <span class="pn-title">{prev.data.title}</span>
+              </a>
+            ) : (
+              <span />
+            )}
+            {next && (
+              <a class="pn pn-next" href={`/writing/${next.id}`} rel="next">
+                <span class="pn-dir">Next →</span>
+                <span class="pn-title">{next.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )}
+      </footer>
+    </article>
+  </div>
+
+  <Toast />
+</Base>
+
+<script>
+  import "@/scripts/copy"
+</script>

@@ -1,0 +1,109 @@
+---
+// One static page per topic, so the filter works without JS.
+import Breadcrumb from "@/components/Breadcrumb.astro"
+import WritingList from "@/components/writing/WritingList.astro"
+import Base from "@/layouts/Base.astro"
+import { getPosts, topicLabel } from "@/lib/writing"
+
+export async function getStaticPaths() {
+  const posts = await getPosts()
+  const topics = [...new Set(posts.flatMap((p) => p.data.topics))].sort()
+  return topics.map((topic) => ({
+    params: { topic },
+    props: {
+      topic,
+      topics,
+      posts: posts.filter((p) => p.data.topics.includes(topic)),
+    },
+  }))
+}
+
+const { topic, topics, posts } = Astro.props
+---
+
+<Base
+  title={`Writing on ${topicLabel(topic)}`}
+  description={`Research notes and explainers by Alia on ${topicLabel(topic)}.`}
+  monochrome
+>
+  <div class="col">
+    <Breadcrumb
+      items={[
+        { label: "Writing", href: "/writing" },
+        { label: topicLabel(topic) },
+      ]}
+    />
+
+    <header class="head">
+      <h1 class="page-title">Writing</h1>
+      <p class="secondary">
+        {posts.length}
+        {posts.length === 1 ? "piece" : "pieces"} on {topicLabel(topic)}.
+      </p>
+    </header>
+
+    <nav aria-label="Topics" class="topics">
+      <ul role="list" class="chips">
+        <li>
+          <a class="chip" href="/writing">
+            All
+          </a>
+        </li>
+        {topics.map((t) => (
+          <li>
+            <a
+              class="chip"
+              href={`/writing/topic/${t}`}
+              aria-current={t === topic ? "page" : undefined}
+            >
+              {topicLabel(t)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <WritingList posts={posts} />
+  </div>
+</Base>
+
+<style>
+  .head {
+    margin-top: var(--s-48);
+    margin-bottom: var(--s-32);
+  }
+
+  .page-title {
+    font-size: var(--fs-20);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    margin-bottom: var(--s-4);
+  }
+
+  .head .secondary {
+    font-size: var(--fs-13);
+  }
+
+  .chip {
+    font-size: var(--fs-11);
+  }
+
+  .topics {
+    margin-bottom: var(--s-32);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-8);
+  }
+
+  .chip[aria-current="page"] {
+    background: var(--pill-bg);
+    color: var(--pill-fg);
+  }
+
+  .chip:not([aria-current]):hover {
+    background: var(--border);
+  }
+</style>

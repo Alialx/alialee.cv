@@ -1,0 +1,61 @@
+---
+// Segmented progress bar: one segment per H2. State and fill are set by
+// SectionNav's script; hidden without JS.
+interface Props {
+  count: number
+  class?: string
+}
+const { count, class: cls } = Astro.props
+---
+
+<div class:list={["segs", cls]} data-segs aria-hidden="true">
+  {Array.from({ length: count }, () => (
+    <span class="seg" data-state="upcoming">
+      <span class="seg-fill" />
+    </span>
+  ))}
+</div>
+
+<style>
+  .segs {
+    display: flex;
+    gap: var(--s-4);
+    block-size: 3px;
+  }
+
+  :global(html:not(.js)) .segs {
+    display: none;
+  }
+
+  .seg {
+    position: relative;
+    flex: 1;
+    border-radius: var(--r-pill);
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .seg-fill {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    border-radius: inherit;
+  }
+
+  .seg[data-state="done"] .seg-fill {
+    transform: scaleX(1);
+    background: var(--text-3);
+    transition: background-color var(--dur-med) var(--ease-out);
+  }
+
+  .seg[data-state="current"] .seg-fill {
+    transform: scaleX(var(--p, 0));
+    background: linear-gradient(
+      90deg,
+      var(--text) 0%,
+      var(--text) 55%,
+      color-mix(in srgb, var(--text) 50%, transparent) 100%
+    );
+  }
+</style>

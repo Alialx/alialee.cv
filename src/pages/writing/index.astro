@@ -1,0 +1,92 @@
+---
+import Breadcrumb from "@/components/Breadcrumb.astro"
+import WritingList from "@/components/writing/WritingList.astro"
+import Base from "@/layouts/Base.astro"
+import { getPosts, topicLabel } from "@/lib/writing"
+
+const posts = await getPosts()
+const topics = [...new Set(posts.flatMap((p) => p.data.topics))].sort()
+---
+
+<Base
+  title="Writing"
+  description="Research notes, explainers and technical reports by Alia."
+  monochrome
+>
+  <div class="col">
+    <Breadcrumb items={[{ label: "Writing" }]} />
+
+    <header class="head">
+      <h1 class="page-title">Writing</h1>
+      <p class="secondary">
+        Research notes, explainers and technical reports. Newest first.
+      </p>
+    </header>
+
+    {topics.length > 0 && (
+      <nav aria-label="Topics" class="topics">
+        <ul role="list" class="chips">
+          <li>
+            <a class="chip" href="/writing" aria-current="page">
+              All
+            </a>
+          </li>
+          {topics.map((t) => (
+            <li>
+              <a class="chip" href={`/writing/topic/${t}`}>
+                {topicLabel(t)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    {posts.length ? (
+      <WritingList posts={posts} />
+    ) : (
+      <p class="secondary">Nothing published yet.</p>
+    )}
+  </div>
+</Base>
+
+<style>
+  .head {
+    margin-top: var(--s-48);
+    margin-bottom: var(--s-32);
+  }
+
+  .page-title {
+    font-size: var(--fs-20);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    margin-bottom: var(--s-4);
+  }
+
+  .head .secondary {
+    font-size: var(--fs-13);
+  }
+
+  .chip {
+    font-size: var(--fs-11);
+  }
+
+  .topics {
+    margin-bottom: var(--s-32);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-8);
+  }
+
+  .chip[aria-current="page"] {
+    background: var(--pill-bg);
+    color: var(--pill-fg);
+  }
+
+  .chip:not([aria-current]):hover {
+    background: var(--border);
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+import Post from "@/layouts/Post.astro"
+import { getPosts } from "@/lib/writing"
+
+export async function getStaticPaths() {
+  const posts = await getPosts()
+  // Newest first: "previous" is the older post, "next" the newer one.
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, prev: posts[i + 1], next: posts[i - 1] },
+  }))
+}
+
+const { post, prev, next } = Astro.props
+---
+
+<Post post={post} prev={prev} next={next} />

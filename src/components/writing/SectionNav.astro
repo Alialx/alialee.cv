@@ -1,0 +1,481 @@
+---
+/**
+ * Section navigator for posts: a quiet sticky rail on the left.
+ *  ≥1100px  shown in the left margin; the article stays centred
+ *  <1100px  not shown at all
+ *  no JS   a plain nested list of links, every step "upcoming"
+ *
+ * Must be rendered as a direct child of `.post-grid` (see layouts/Post.astro).
+ */
+import { type Badge, fmtSeconds, type Section } from "@/lib/writing"
+
+import Segments from "./Segments.astro"
+
+interface Props {
+  title: string
+  sections: Section[]
+  introSeconds: number
+}
+
+const { title, sections, introSeconds } = Astro.props
+const n = sections.length
+const total = Math.ceil(
+  (introSeconds + sections.reduce((a, s) => a + s.seconds, 0)) / 60
+)
+
+const badgeLabel: Record<Badge, string> = {
+  maths: "Maths",
+  code: "Code",
+  "open-question": "Open question",
+}
+---
+
+{n > 0 && (
+  <aside class="secnav" aria-labelledby="secnav-heading" data-secnav>
+    <p class="secnav-title" title={title}>
+      {title}
+    </p>
+    <h2 id="secnav-heading" class="secnav-status">
+      <span class="nojs-only">On this page</span>
+      <span class="visually-hidden js-only">Section </span>
+      <span class="js-only">
+        <span data-pos>1</span>/{n} · <span data-left>{total} min</span> left
+      </span>
+    </h2>
+    <Segments count={n} class="secnav-segs" />
+
+    <ol class="steps" role="list">
+      {sections.map((s, i) => (
+        <li
+          class="step"
+          data-step={i}
+          data-slug={s.slug}
+          data-seconds={Math.round(s.seconds)}
+          data-state="upcoming"
+          data-open-question={s.badges.includes("open-question") || undefined}
+        >
+          <a class="step-link" href={`#${s.slug}`}>
+            <svg
+              class="node"
+              viewBox="0 0 18 18"
+              width="12"
+              height="12"
+              aria-hidden="true"
+            >
+              <circle class="node-ring" cx="9" cy="9" r="8" />
+              <circle class="node-dot" cx="9" cy="9" r="3" />
+              <path class="node-check" d="M5.4 9.3l2.4 2.4 4.8-5" />
+            </svg>
+            <span class="step-label">{s.text}</span>
+            <span class="step-time">
+              <span class="visually-hidden">, </span>
+              {fmtSeconds(s.seconds)}
+              <span class="visually-hidden"> to read</span>
+            </span>
+            {s.badges.length > 0 && (
+              <span class="badges">
+                {s.badges.map((b) => (
+                  <span class="badge">{badgeLabel[b]}</span>
+                ))}
+              </span>
+            )}
+          </a>
+          {s.subs.length > 0 && (
+            <div class="subs">
+              <ol class="subs-inner" role="list">
+                {s.subs.map((sub) => (
+                  <li>
+                    <a class="sub-link" href={`#${sub.slug}`}>
+                      <svg
+                        class="branch"
+                        viewBox="0 0 24 22"
+                        width="24"
+                        height="22"
+                        aria-hidden="true"
+                      >
+                        <path d="M6 0 C6 7 9 11 17 11" />
+                      </svg>
+                      <span class="sub-dot" aria-hidden="true" />
+                      <span>{sub.text}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+  </aside>
+)}
+
+<style>
+  .secnav {
+    display: none;
+  }
+
+  @media (min-width: 1100px) {
+    .secnav {
+      display: block;
+      grid-column: 1;
+      grid-row: 1 / -1;
+      align-self: start;
+      position: sticky;
+      top: var(--s-96);
+      inline-size: 160px;
+      /* Pinned to the left gutter, leaving white space before the article */
+      max-block-size: calc(100dvh - var(--s-96) - var(--s-96));
+      overflow-y: auto;
+      scrollbar-width: thin;
+      padding: 2px;
+    }
+  }
+
+  .secnav-title {
+    font-size: var(--fs-12);
+    line-height: 1.4;
+    font-weight: var(--fw-medium);
+    color: var(--text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .secnav-status {
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-11);
+    line-height: 1.4;
+    font-weight: var(--fw-regular);
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(html:not(.js)) .js-only,
+  :global(.js) .nojs-only {
+    display: none;
+  }
+
+  .secnav :global(.secnav-segs) {
+    margin-top: var(--s-12);
+  }
+
+  .steps {
+    margin-top: var(--s-16);
+  }
+
+  .step {
+    position: relative;
+  }
+
+  /* The 1px line from this node down to the next one */
+  .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 5.5px;
+    top: 19px;
+    bottom: -1px;
+    inline-size: 1px;
+    background: var(--border);
+    transition: background-color var(--dur-med) var(--ease-out);
+  }
+
+  .step[data-state="done"]::before {
+    background: var(--text-3);
+  }
+
+  .step-link {
+    display: grid;
+    grid-template-columns: 12px 1fr auto;
+    grid-template-areas:
+      "node label time"
+      ".    badges badges";
+    column-gap: var(--s-8);
+    align-items: start;
+    padding-block: 3px var(--s-8);
+    border-radius: 4px;
+  }
+
+  .node {
+    grid-area: node;
+    overflow: visible;
+    margin-top: 3px;
+  }
+
+  .node-ring {
+    fill: var(--bg);
+    stroke: var(--border);
+    stroke-width: 1.5;
+    transition:
+      stroke var(--dur-med) var(--ease-out),
+      stroke-dasharray var(--dur-med) var(--ease-out);
+  }
+
+  .node-dot {
+    fill: var(--text);
+    opacity: 0;
+    transition: opacity var(--dur-med) var(--ease-out);
+  }
+
+  .node-check {
+    fill: none;
+    stroke: var(--text-2);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity var(--dur-med) var(--ease-out);
+  }
+
+  .step-label {
+    grid-area: label;
+    font-size: var(--fs-12);
+    line-height: 1.5;
+    color: var(--text-3);
+    transition: color var(--dur-med) var(--ease-out);
+  }
+
+  .step-time {
+    grid-area: time;
+    font-family: var(--font-mono);
+    font-size: var(--fs-11);
+    line-height: 1.6;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badges {
+    grid-area: badges;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-8);
+  }
+
+  .badge {
+    font-size: var(--fs-11);
+    line-height: 1.5;
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+
+  /* States */
+  .step[data-state="done"] .node-ring {
+    stroke: var(--text-3);
+  }
+  .step[data-state="done"] .node-check {
+    opacity: 1;
+  }
+
+  .step[data-state="current"] .node-ring,
+  .step[data-open-question] .node-ring {
+    stroke: var(--text-2);
+    stroke-dasharray: 3.1 2.2;
+  }
+  .step[data-state="current"] .node-dot {
+    opacity: 1;
+  }
+  .step[data-state="current"] .step-label {
+    color: var(--text);
+    font-weight: var(--fw-medium);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .step[data-state="current"] .node {
+      animation: node-pulse 1.6s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes node-pulse {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.08);
+    }
+  }
+
+  .step-link:hover .step-label,
+  .sub-link:hover {
+    color: var(--text);
+  }
+
+  /* Sub-steps: only under the current step (all shown without JS) */
+  .subs {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--dur-med) var(--ease-out);
+  }
+
+  .subs-inner {
+    min-block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+    margin-top: -4px;
+    padding-bottom: var(--s-4);
+    transition: visibility 0s linear var(--dur-med);
+  }
+
+  .step[data-state="current"] .subs,
+  :global(html:not(.js)) .subs {
+    grid-template-rows: 1fr;
+  }
+
+  .step[data-state="current"] .subs-inner,
+  :global(html:not(.js)) .subs-inner {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .sub-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 22px;
+    padding-left: 17px;
+    font-size: var(--fs-11);
+    line-height: 1.4;
+    color: var(--text-3);
+    border-radius: 4px;
+  }
+
+  .branch {
+    position: absolute;
+    left: 0;
+    top: 0;
+    fill: none;
+    stroke: var(--text-3);
+    stroke-width: 1;
+    stroke-linecap: round;
+  }
+
+  .sub-dot {
+    flex: none;
+    inline-size: 4px;
+    block-size: 4px;
+    border-radius: 50%;
+    border: 1px solid var(--text-3);
+    background: var(--bg);
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>("[data-secnav]")
+  const shown = window.matchMedia("(min-width: 1100px)")
+
+  if (nav) {
+    const steps = [...nav.querySelectorAll<HTMLElement>("[data-step]")]
+    const heads = steps.map((s) => document.getElementById(s.dataset.slug!)!)
+    const secs = steps.map((s) => Number(s.dataset.seconds))
+    const segs = [...nav.querySelectorAll<HTMLElement>("[data-segs] > *")]
+    const body = document.querySelector<HTMLElement>("[data-article-body]")
+    const posEl = nav.querySelector("[data-pos]")
+    const leftEl = nav.querySelector("[data-left]")
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const n = steps.length
+
+    let current = -2
+    let lastFillKey = ""
+
+    const setHash = (slug: string | null) => {
+      const want = slug ? `#${slug}` : ""
+      if (location.hash === want) return
+      history.replaceState(
+        history.state,
+        "",
+        slug ? want : location.pathname + location.search
+      )
+    }
+
+    const update = () => {
+      if (!shown.matches) return
+      const line = window.innerHeight * 0.3
+      let idx = -1
+      for (let i = 0; i < n; i++) {
+        if (heads[i].getBoundingClientRect().top <= line + 1) idx = i
+      }
+      const atEnd =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2
+      if (atEnd) idx = n - 1
+
+      const cur = Math.max(idx, 0)
+      let p = 0
+      if (idx >= 0) {
+        const start = heads[cur].getBoundingClientRect().top
+        const end =
+          cur + 1 < n
+            ? heads[cur + 1].getBoundingClientRect().top
+            : (body?.getBoundingClientRect().bottom ?? start + 1)
+        p = Math.min(1, Math.max(0, (line - start) / Math.max(1, end - start)))
+        if (atEnd) p = 1
+      }
+
+      if (idx !== current) {
+        current = idx
+        steps.forEach((s, i) => {
+          s.dataset.state =
+            i < cur ? "done" : i === cur ? "current" : "upcoming"
+        })
+        if (posEl) posEl.textContent = String(cur + 1)
+        setHash(idx >= 0 ? steps[idx].dataset.slug! : null)
+      }
+
+      const key = `${cur}:${p.toFixed(3)}`
+      if (key !== lastFillKey) {
+        lastFillKey = key
+        segs.forEach((seg, i) => {
+          const state = i < cur ? "done" : i === cur ? "current" : "upcoming"
+          if (seg.dataset.state !== state) seg.dataset.state = state
+        })
+        segs[cur]?.style.setProperty("--p", p.toFixed(3))
+        const rest = secs.slice(cur + 1).reduce((a, b) => a + b, 0)
+        const left = (1 - p) * secs[cur] + rest
+        if (leftEl)
+          leftEl.textContent =
+            left < 30 ? "0 min" : `${Math.max(1, Math.round(left / 60))} min`
+      }
+    }
+
+    // Section changes: IntersectionObserver on headings crossing the top 30%.
+    const io = new IntersectionObserver(() => update(), {
+      rootMargin: "0px 0px -70% 0px",
+    })
+    heads.forEach((h) => io.observe(h))
+
+    // Fill within the current section: scroll position, once per frame.
+    let ticking = false
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return
+        ticking = true
+        requestAnimationFrame(() => {
+          ticking = false
+          update()
+        })
+      },
+      { passive: true }
+    )
+    window.addEventListener("resize", update, { passive: true })
+    shown.addEventListener("change", update)
+    update()
+
+    // Jump to a section
+    nav.addEventListener("click", (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]')
+      if (!a) return
+      const id = decodeURIComponent(a.hash.slice(1))
+      const target = document.getElementById(id)
+      if (!target) return
+      e.preventDefault()
+      target.scrollIntoView({
+        behavior: reduce.matches ? "auto" : "smooth",
+        block: "start",
+      })
+      history.replaceState(history.state, "", `#${id}`)
+      target.setAttribute("tabindex", "-1")
+      target.focus({ preventScroll: true })
+    })
+  }
+</script>

@@ -1,0 +1,94 @@
+---
+// Dated list: [year 56px] Title ......... Dec 3
+// The year shows on the first row of each year only.
+import { type Post, shortDate, typeLabel } from "@/lib/writing"
+
+interface Props {
+  posts: Post[]
+}
+const { posts } = Astro.props
+---
+
+<ol role="list" class="wlist">
+  {posts.map((p, i) => {
+    const y = p.data.date.getUTCFullYear()
+    const showYear = i === 0 || posts[i - 1].data.date.getUTCFullYear() !== y
+    return (
+      <li class="wrow" data-reveal style={`--i:${Math.min(i, 6)}`}>
+        <span class="wyear meta" aria-hidden={!showYear || undefined}>
+          {showYear ? y : ""}
+        </span>
+        <a class="wtitle" href={`/writing/${p.id}`} data-text={p.data.title}>
+          {p.data.title}
+          <span class="visually-hidden">
+            , {typeLabel[p.data.type]}
+            {p.data.status === "draft" && ", draft"}
+          </span>
+        </a>
+        {p.data.status === "draft" && (
+          <span class="chip wdraft" aria-hidden="true">
+            Draft
+          </span>
+        )}
+        <time class="wdate meta" datetime={p.data.date.toISOString()}>
+          {shortDate(p.data.date)}
+        </time>
+      </li>
+    )
+  })}
+</ol>
+
+<style>
+  .wrow :global(.meta) {
+    font-size: var(--fs-12);
+  }
+
+  .wrow {
+    display: grid;
+    grid-template-columns: 56px 1fr auto auto;
+    align-items: baseline;
+    column-gap: var(--s-12);
+    padding-block: var(--s-12);
+    border-top: 1px solid var(--border);
+  }
+
+  .wrow:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .wtitle {
+    font-size: var(--fs-14);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .wtitle:hover {
+    font-weight: var(--fw-medium);
+  }
+
+  /* Bold on hover without reflowing: a hidden bold copy reserves the width */
+  .wtitle {
+    display: inline-flex;
+    flex-direction: column;
+  }
+
+  .wtitle::after {
+    content: attr(data-text);
+    block-size: 0;
+    visibility: hidden;
+    overflow: hidden;
+    font-weight: var(--fw-medium);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .wdraft {
+    align-self: center;
+    font-size: var(--fs-11);
+  }
+
+  .wdate {
+    text-align: right;
+    white-space: nowrap;
+  }
+</style>

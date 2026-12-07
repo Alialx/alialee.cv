@@ -1,0 +1,87 @@
+---
+interface Props {
+  plain: string
+  bib: string
+}
+const { plain, bib } = Astro.props
+---
+
+<section class="cite" aria-labelledby="cite-heading">
+  <div class="cite-head">
+    <h2 id="cite-heading" class="end-label">
+      Cite this
+    </h2>
+    <button type="button" class="copy-btn" data-copy-text={plain}>
+      Copy
+    </button>
+  </div>
+  <p class="cite-plain">{plain}</p>
+  <details class="cite-bib">
+    <summary>BibTeX</summary>
+    <figure class="code-block">
+      <div class="code-head">
+        <span class="code-lang">bibtex</span>
+        <button type="button" class="copy-btn" data-copy-text={bib}>
+          Copy
+        </button>
+      </div>
+      <pre tabindex="0"><code>{bib}</code></pre>
+    </figure>
+  </details>
+</section>
+
+<style>
+  .cite-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--s-12);
+  }
+
+  .cite-plain {
+    font-size: var(--fs-13);
+    line-height: 1.55;
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+  }
+
+  .cite-bib {
+    margin-top: var(--s-16);
+  }
+
+  .cite-bib summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-8);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: var(--fs-11);
+    letter-spacing: 0.02em;
+    color: var(--text-2);
+    background: var(--surface-2);
+    border-radius: var(--r-pill);
+    padding: 6px var(--s-12);
+    list-style: none;
+  }
+
+  .cite-bib summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .cite-bib summary::before {
+    content: "+";
+    color: var(--text-3);
+  }
+
+  .cite-bib[open] summary::before {
+    content: "−";
+  }
+
+  .cite-bib .code-block {
+    margin-top: var(--s-12);
+  }
+
+  .cite-bib pre {
+    color: var(--text);
+  }
+</style>
