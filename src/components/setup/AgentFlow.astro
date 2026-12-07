@@ -1,0 +1,135 @@
+---
+/**
+ * A vertical flow of steps joined by a line, like the section navigator:
+ * numbered nodes, a title, a short note, tool chips and what the step hands on.
+ */
+import type { FlowStep } from "@/data/setup"
+
+interface Props {
+  steps: FlowStep[]
+}
+
+const { steps } = Astro.props
+const isTodo = (s: string) => s.includes("TODO")
+const pad = (n: number) => String(n).padStart(2, "0")
+---
+
+<ol role="list" class="flow">
+  {steps.map((step, i) => (
+    <li class="step" data-reveal style={`--i:${Math.min(i, 6)}`}>
+      <span class="node meta" aria-hidden="true">
+        {pad(i + 1)}
+      </span>
+      <div class="body">
+        <h3 class="title">
+          <span class="visually-hidden">Step {i + 1}: </span>
+          <span class:list={{ todo: isTodo(step.title) }}>{step.title}</span>
+        </h3>
+        <p class="text">
+          <span class:list={{ todo: isTodo(step.text) }}>{step.text}</span>
+        </p>
+        {step.tools && step.tools.length > 0 && (
+          <ul role="list" class="tools" aria-label="Tools">
+            {step.tools.map((t) => (
+              <li>
+                <span class:list={["chip", { todo: isTodo(t) }]}>{t}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {step.output && (
+          <p class="handoff meta">
+            <span aria-hidden="true">→ </span>
+            <span class="visually-hidden">Hands on: </span>
+            <span class:list={{ todo: isTodo(step.output) }}>
+              {step.output}
+            </span>
+          </p>
+        )}
+        {step.loop && (
+          <p class="handoff meta">
+            <span aria-hidden="true">↺ </span>
+            <span class="visually-hidden">Loops back: </span>
+            <span class:list={{ todo: isTodo(step.loop) }}>{step.loop}</span>
+          </p>
+        )}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .flow {
+    display: grid;
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    column-gap: var(--s-12);
+    padding-bottom: var(--s-24);
+  }
+
+  /* The line joining each node to the next */
+  .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 13.5px;
+    top: 28px;
+    bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .step:last-child {
+    padding-bottom: 0;
+  }
+
+  .node {
+    display: grid;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: var(--fs-11);
+    color: var(--text-2);
+  }
+
+  .body {
+    padding-top: 4px;
+    min-inline-size: 0;
+  }
+
+  .title {
+    font-size: var(--fs-14);
+    line-height: 1.5;
+    font-weight: var(--fw-medium);
+    color: var(--text);
+  }
+
+  .text {
+    margin-top: var(--s-4);
+    font-size: var(--fs-13);
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+    margin-top: var(--s-8);
+  }
+
+  .tools .chip {
+    font-size: var(--fs-12);
+  }
+
+  .handoff {
+    margin-top: var(--s-8);
+    font-size: var(--fs-12);
+  }
+</style>

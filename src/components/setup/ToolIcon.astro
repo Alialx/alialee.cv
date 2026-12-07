@@ -1,0 +1,102 @@
+---
+/**
+ * A tool's logo, inlined at build time (no runtime requests).
+ *
+ * 1. `slug`: a Simple Icons slug (https://simpleicons.org), drawn in the
+ *    brand's own colour. Near-black brands (GitHub, Next.js…) and near-white
+ *    ones switch to the text colour so they stay visible in both themes.
+ * 2. `file`: your own SVG in public/icons/tools/, shown as is.
+ * 3. Neither: a letter tile.
+ */
+import * as simpleIcons from "simple-icons"
+
+import type { Tool } from "@/data/setup"
+
+interface Props {
+  tool: Tool
+  size?: number
+}
+
+const { tool, size = 18 } = Astro.props
+
+type SimpleIcon = { slug: string; title: string; hex: string; path: string }
+const bySlug = new Map<string, SimpleIcon>(
+  Object.values(simpleIcons as Record<string, unknown>)
+    .filter((v): v is SimpleIcon => !!v && typeof v === "object" && "slug" in v)
+    .map((v) => [v.slug, v])
+)
+
+const icon = tool.slug ? bySlug.get(tool.slug) : undefined
+if (tool.slug && !icon) {
+  console.warn(`[setup] No Simple Icons logo for slug "${tool.slug}"`)
+}
+
+/** Relative luminance of a hex colour, 0 (black) to 1 (white). */
+function luminance(hex: string) {
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+const lum = icon ? luminance(icon.hex) : 0.5
+const tone = lum < 0.03 ? "dark" : lum > 0.85 ? "light" : undefined
+const base = import.meta.env.BASE_URL.replace(/\/$/, "")
+const isTodo = tool.name.includes("TODO")
+---
+
+{icon ? (
+  <svg
+    class="ti"
+    data-tone={tone}
+    viewBox="0 0 24 24"
+    width={size}
+    height={size}
+    style={`--brand:#${icon.hex}`}
+    aria-hidden="true"
+  >
+    <path d={icon.path} />
+  </svg>
+) : tool.file ? (
+  <img
+    class="ti"
+    src={`${base}/icons/tools/${tool.file}`}
+    width={size}
+    height={size}
+    alt=""
+    loading="lazy"
+    decoding="async"
+  />
+) : (
+  <span class="ti ti-letter" style={`--size:${size + 6}px`} aria-hidden="true">
+    {isTodo ? "?" : tool.name.charAt(0)}
+  </span>
+)}
+
+<style>
+  .ti {
+    flex: none;
+    display: block;
+    fill: var(--brand);
+  }
+
+  /* Brands that are (nearly) black or white follow the text colour instead */
+  .ti[data-tone] {
+    fill: var(--text);
+  }
+
+  .ti-letter {
+    display: grid;
+    place-items: center;
+    inline-size: var(--size);
+    block-size: var(--size);
+    margin: -3px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-12);
+    line-height: 1;
+    color: var(--text-2);
+  }
+</style>

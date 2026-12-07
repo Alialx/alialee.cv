@@ -1,0 +1,141 @@
+---
+/**
+ * A compact preview of /setup for the home page: three rows, one per
+ * section of the full page (workstation, agent flow, tools).
+ * Choose what appears with `home: true` in src/data/setup.ts.
+ */
+import ToolIcon from "@/components/setup/ToolIcon.astro"
+import { agentFlow, tools, workstation } from "@/data/setup"
+
+const isTodo = (s: string) => s.includes("TODO")
+
+const machine = workstation.filter((r) => r.home).flatMap((r) => r.items)
+const homeTools = tools.flatMap((g) => g.items).filter((t) => t.home)
+---
+
+<dl class="sp">
+  <div class="sp-row" data-reveal style="--i:0">
+    <dt class="meta">Workstation</dt>
+    <dd class="sp-list">
+      {machine.map((m, i) => (
+        <>
+          {i > 0 && (
+            <span class="sp-sep" aria-hidden="true">
+              ·
+            </span>
+          )}
+          <span class:list={{ todo: isTodo(m) }} set:text={m} />
+        </>
+      ))}
+    </dd>
+  </div>
+
+  <div class="sp-row" data-reveal style="--i:1">
+    <dt class="meta">Agent flow</dt>
+    <dd>
+      <ol role="list" class="sp-flow">
+        {agentFlow.map((s, i) => (
+          <li>
+            <span class="sp-num meta" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <span class:list={{ todo: isTodo(s.short) }} set:text={s.short} />
+          </li>
+        ))}
+      </ol>
+    </dd>
+  </div>
+
+  <div class="sp-row" data-reveal style="--i:2">
+    <dt class="meta">Tools</dt>
+    <dd>
+      <ul role="list" class="sp-tools">
+        {homeTools.map((t) => (
+          <li title={t.name}>
+            <ToolIcon tool={t} size={18} />
+            <span class="visually-hidden">{t.name}</span>
+          </li>
+        ))}
+      </ul>
+    </dd>
+  </div>
+</dl>
+
+<style>
+  .sp-row {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    column-gap: var(--s-12);
+    align-items: baseline;
+    padding-block: var(--s-12);
+    border-top: 1px solid var(--border);
+    font-size: var(--fs-14);
+    line-height: 1.5;
+  }
+
+  .sp-row:last-child {
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+  }
+
+  .sp-row dt {
+    font-size: var(--fs-12);
+  }
+
+  .sp-row dd {
+    margin: 0;
+    min-inline-size: 0;
+    color: var(--text);
+  }
+
+  /* Workstation: items separated by a middle dot */
+  .sp-list {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--s-8);
+  }
+
+  .sp-sep {
+    color: var(--text-3);
+  }
+
+  /* Agent flow: numbered steps joined by arrows */
+  .sp-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--s-8);
+    row-gap: var(--s-4);
+  }
+
+  .sp-flow li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--s-4);
+  }
+
+  .sp-flow li:not(:last-child)::after {
+    content: "→";
+    margin-left: var(--s-4);
+    color: var(--text-3);
+  }
+
+  .sp-num {
+    font-size: var(--fs-11);
+  }
+
+  /* Tools: a strip of brand logos */
+  .sp-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-12);
+    align-items: center;
+  }
+
+  .sp-tools li {
+    display: grid;
+    place-items: center;
+    inline-size: 24px;
+    block-size: 24px;
+  }
+</style>
