@@ -1,16 +1,18 @@
 ---
 title: Radar
-role: Solo build
-summary: A guided tool for finding and testing trends in Earth-science data, with one AI agent per step.
-year: 2025 # TODO: confirm the year
+summary: A guided, map-led tool for testing whether Earth-science trends are real, built solo over a weekend with NASA satellite data, tested statistics and an AI agent that explains but never calculates.
+year: 2026
 status: shipped # TODO: confirm status
-stack: [TODO] # TODO: stack
-links: {}
+stack: [Next.js, TypeScript, Tailwind CSS, Recharts, d3-geo, Python, xarray, geopandas, Claude API, Claude Code, Vercel]
+links:
+  code: https://github.com/Alialx/radar-ssc
 featured: true
 order: 1
-highlight: Honourable mention, NASA Space Apps Challenge
+highlights:
+  - Global Nominee, NASA Space Apps Challenge
+  - Top 10, Sarawak Space Apps Challenge
 cover: ./cover.png
-coverAlt: "Placeholder: Radar's trend explorer with a time series and a fitted trend line"
+coverAlt: "Radar's trend explorer showing monthly rainfall for a Malaysian state with a fitted trend line and confidence band"
 coverVideo: /media/projects/radar/demo.webm
 ---
 
@@ -18,59 +20,94 @@ import screen1 from "./screen-1.png"
 import screen2 from "./screen-2.png"
 import architecture from "./architecture.png"
 
-{/* Placeholder case study. Every TODO is yours to write; media are generated placeholders (scripts/make-placeholders.mjs). */}
+{/* Before publishing: replace the three images and the demo video, add the live demo link, and check every item marked "verify" against the repo. */}
 
 ## Problem
 
-TODO: what problem Radar solves and for whom. Known facts: a guided tool for finding and testing trends in Earth-science data (rainfall, temperature, soil moisture). Pick a variable, region and period, see the time series, and test significance. Includes Malaysian context data.
+A line that slopes upward is easy to believe and easy to get wrong. The NASA Space Apps challenge I picked asked for a tool that lets people choose an Earth-science variable, pull data for a region, plot it over time, and decide whether the change is **statistically significant**. Each step hides a trap: monsoon seasons dominate monthly rainfall, wet months follow wet months (autocorrelation), satellite records are only about two decades long, and a small state can sit on a handful of grid cells.
 
-<Screenshot src={screen1} alt="Placeholder: picking a region in Radar" title="Radar" caption="TODO: caption for the first screen." />
+Most tools either stop at a pretty chart or bury the answer in statistics jargon. I wanted something a student could use in five minutes that still respects the science. **Radar** walks you through four steps (variable, region, period, analysis) for Malaysian states, then tells you in plain language what is changing, by how much, and how sure we can be. Local Malaysian datasets sit beside the NASA data as clues, never as proof.
+
+<Screenshot src={screen1} alt="Radar's region step: a clean SVG map of Malaysia with ready states tinted blue and a searchable state dropdown" title="Radar" caption="Picking a region: only states with verified data can be selected, and the rest say why they're not ready yet." />
 
 ## My role
 
-Solo build for the NASA Space Apps Challenge. TODO: what you personally built, in two or three sentences.
+I entered solo, so I did everything: reading the challenge, shaping the idea, researching datasets, writing the data pipeline and statistics, designing and building the interface, and writing the pitch and submission. My "team" was a set of AI coding agents that I directed through a single written brief. That turned the weekend into an exercise in deciding, specifying and checking rather than typing.
 
 ## Architecture
 
-TODO: short walkthrough. Known fact: one AI agent per step, with chart summaries.
+Radar is deliberately split so that **numbers only ever come from code**. Heavy data work happens offline in Python. The app ships small, verified JSON files and runs the statistics in the browser, so changing the period recomputes instantly and costs nothing. The AI sits at the very end and only explains a packet of results it is handed.
 
-<Figure caption="TODO: architecture caption. Placeholder diagram." framed>
-  <Image src={architecture} alt="Placeholder architecture diagram: input, agent, output and data boxes" />
+<Figure caption="Offline Python turns NASA granules into small regional series. The browser runs the statistics. The AI receives only a validated evidence packet and returns a plain-language reading." framed>
+  <Image src={architecture} alt="Architecture: NASA GES DISC and state boundaries feed an offline Python pipeline that exports JSON; the Next.js app runs deseasonalizing and trend tests in TypeScript, builds an evidence packet, and sends it to the Claude API for a validated reading with a deterministic fallback" />
 </Figure>
 
 ### Agents
 
-TODO: what each agent does.
+Early on I sketched a "team of NASA detectives", one AI agent per step. Once I thought about the judges clicking around freely and my small API budget, I changed the design. Picking a variable, region or period doesn't need prediction. It needs good data and clear options. So Radar has two kinds of agent:
+
+- **Code skills** do the deterministic work: listing variables, checking coverage, building the series, deseasonalizing, testing the trend, checking that two regions can be compared, and computing the "try this next" chips.
+- **One AI skill** interprets the result. Code assembles an **evidence packet** (provenance, coverage, statistics, allowed actions, citation IDs and a hash) and sends only that to the Claude API. The model returns structured JSON: a headline, a plain reading, caveats, and possible factors labelled as hypotheses. Every number in its text must match the packet, citations and actions must come from allow-lists, responses are cached by hash, and if anything fails a template built from the same numbers takes over.
+
+The guidance itself comes from an **agent cursor**, inspired by [Clicky](https://github.com/farzaa/clicky), the open-source macOS companion whose cursor flies to the thing it's talking about. Radar's cursor glides across the page, points at the timeline or a context dataset, and offers question chips with short answers built from catalogue metadata and computed values. The bet is that most visitors don't know what to ask a trend tool, so an empty chat box would just stare back at them. A cursor that shows you where to look takes away the blank-page problem that Jakob Nielsen calls the [articulation barrier](https://jakobnielsenphd.substack.com/p/ai-is-first-new-ui-paradigm-in-60).
 
 ### Data
 
-TODO: data sources, including the Malaysian context data.
+The core dataset is NASA's **GPM IMERG Final Run, monthly, Version 07** (`GPM_3IMERGM`, 0.1° grid) from GES DISC. I chose the Final Run because it is calibrated against rain gauges, and for trend work that matters more than speed. I start at June 2000, because NASA's V07 release notes flag reduced quality before then.
+
+The pipeline:
+
+- **Units:** the monthly file stores an average rate in mm/hr, so I multiply by the hours in each month to get mm/month. February is not treated like March.
+- **Regions:** Malaysian state boundaries from [geoBoundaries](https://www.geoboundaries.org/). Each state's value is an area-weighted mean, where a grid cell's weight is its fractional overlap with the state times cos(latitude), so coastal and border cells only count for the part that's inside.
+- **Missing data and readiness:** a month counts only if enough of the state's area has valid data. Each state is then labelled *Ready*, *Limited* or *Coming soon* from its grid-cell count and coverage, so a tiny territory is never averaged into false confidence. {/* verify: thresholds in docs/methods.md */}
+- **Provenance:** every exported series carries the product, version, DOI and aggregation rule, and the UI shows them under every chart.
+
+For local context I explored a lot of outside data: CUAHSI's hydrology services, the national InfoBanjir flood portal, and modelled river discharge from GloFAS. Most of it was either live-only or too short for trends. I settled on [data.gov.my](https://data.gov.my/) datasets such as monthly marine fish landings and paddy production by state. These appear on the period timeline as "context only, never evidence of a cause". Some of them only start in 2018, far too short to test, which is exactly why I treat them as clues.
 
 ## How it was built
 
-TODO: the build process, step by step.
+**1. Reading the challenge and the room.** The brief mentioned "data detectives", which pointed to students and curious adults rather than scientists. My first idea included a Web3 trust layer, where each finding would be hashed on-chain. It's my favourite space, but I cut it as a headline feature once I saw that judging weighed NASA data use and usefulness far more.
 
-<Video src="/media/projects/radar/demo.webm" poster={screen2} caption="TODO: what the demo shows. Placeholder recording." />
+**2. Choosing a focus.** I went back and forth between a global tool and a local one. I landed on Malaysia first (monsoon rainfall drives floods, farming and water supply here) with an architecture that can grow to more regions and variables.
+
+**3. Writing the brief before the code.** I wrote one `CLAUDE.md` with non-negotiable rules (real NASA data only, numbers from code only, no causal claims, no pre-written summaries), milestones, a verification log and the evidence-packet contract. I split the work into agent roles for data, analysis, frontend and writing, and reviewed each milestone before the next began.
+
+**4. Data first.** Real IMERG data was the critical path, so I verified the version, units, coverage and boundary licence before building screens on top of it.
+
+**5. Statistics with tests.** The trend engine runs in TypeScript. A Python reference implementation (using `pymannkendall`) checks it on shared test cases, alongside synthetic tests: a planted trend must be found, pure noise must rarely be flagged, and a strong seasonal cycle with no trend must come out clean.
+
+**6. Design passes.** I rebuilt the interface several times to make it calmer. The landing page has animated words cycling through variables and states. The variable step pulls cards out of a file folder. The region step uses a clean SVG map instead of street tiles. The period step became a timeline with a coverage strip and context clues.
+
+**7. Pitch and submission.** I wrote the summary, recorded the demo and trimmed every claim to what actually worked on screen.
+
+<Video src="/media/projects/radar/demo.webm" poster={screen2} caption="A full investigation: choosing rainfall, picking a state, setting the period, reading the trend and its significance, and following the agent's next suggestion." />
 
 ## Key challenges & decisions
 
-### TODO: challenge one
+### Keeping the AI honest
 
-TODO: problem → options → what you chose and why.
+**Problem:** an AI summary is the part most likely to say something confident and wrong. **Options:** let the model analyse the data, pre-write summaries per region, or let the model only explain computed results. **Choice:** the third. Pre-written text would have made the tool feel hollow, and letting a language model do arithmetic is asking for trouble. The evidence packet, the number-matching check and the deterministic fallback mean the AI can make the result readable without ever being the source of truth.
 
-### TODO: challenge two
+### Saying "not yet" instead of "no change"
 
-TODO: problem → options → what you chose and why.
+**Problem:** with about two decades of noisy monsoon data, many trends won't clear significance, and users read "not significant" as "nothing is happening". **Options:** hide weak results, or show them with careful wording. **Choice:** deseasonalize first, then use Mann-Kendall with trend-free prewhitening (which handles autocorrelation) and Sen's slope with a 95% confidence interval. Results are reported as *significant*, *not yet significant* or *no detectable trend*, and a record shorter than 10 years isn't tested at all. Comparing two states uses a test on the difference series, because one significant and one non-significant p-value says nothing about whether they differ.
+
+### Guiding without a chat box
+
+**Problem:** I wanted the AI to feel present without people having to think up questions. **Options:** a chat box, static help text, or an on-screen guide. **Choice:** the agent cursor with question chips, plus an accessible list of the same questions for keyboard and screen-reader users, and a static mode when reduced motion is preferred. It also kept token use low, since chip answers come from data rather than a model call. {/* verify: list alternative and reduced-motion handling */}
 
 ## Results
 
-Received an **honourable mention** at the NASA Space Apps Challenge. TODO: any other real, verifiable outcomes.
+Radar received an **honourable mention** at the NASA Space Apps Challenge (Kuching). The shipped build lets anyone, with no sign-in, pick a Malaysian state, explore a cited IMERG rainfall series, see its rate of change and significance, compare a neighbouring state, and read a grounded explanation. 
+
+On a personal level, it showed me how far one person can go with agents when the brief is sharp. It also showed me that **scope is the product**. Rainfall for Malaysian states, done properly, beat five variables done loosely. Soil moisture and temperature stayed "Coming soon".
 
 <Gallery>
-  <Image src={screen1} alt="Placeholder: region picker" />
-  <Image src={screen2} alt="Placeholder: significance test" />
+  <Image src={screen1} alt="Region step with the SVG map of Malaysian states and readiness labels" />
+  <Image src={screen2} alt="Analysis step with the deseasonalized series, Sen's slope trend line, confidence band and verdict cards" />
 </Gallery>
 
 ## What I'd study next
+ I started on this in my note on [why naive trend tests overstate confidence](/notes/naive-trend-tests).
 
-TODO: the open research question Radar raised. See the related note on why naive trend tests overstate confidence.
+I also want to bring the Web3 idea back where it fits: shared investigations with a verifiable fingerprint, so a finding can be cited without anyone wondering whether it was edited.
