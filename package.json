@@ -1,0 +1,60 @@
+{
+  "name": "alialee.cv",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Alia's personal site: writing and projects.",
+  "homepage": "https://alialee.cv",
+  "license": "MIT",
+  "author": {
+    "name": "Alia"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check-types": "astro check",
+    "lint": "eslint . --cache --cache-location .eslintcache",
+    "lint:fix": "eslint --fix . --cache --cache-location .eslintcache",
+    "format:check": "prettier --check . --cache",
+    "format:write": "prettier --write . --cache",
+    "verify:external": "node scripts/check-external.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource/caveat": "^5.3.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "astro": "^7.4.14",
+    "katex": "^0.16.47",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "satori": "^0.64.3",
+    "simple-icons": "^16.40.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-astro": "^3.2.3",
+    "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "playwright": "^1.65.2",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

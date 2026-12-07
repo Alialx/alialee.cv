@@ -1,0 +1,25 @@
+# dependencies
+node_modules
+
+# build output
+dist/
+.astro/
+
+# screenshots and reports from local verification
+.verify/
+
+# misc
+.DS_Store
+.eslintcache
+*.pem
+
+# debug
+npm-debug.log*
+pnpm-debug.log*
+
+# env files
+.env*
+!.env.example
+
+# typescript
+*.tsbuildinfo

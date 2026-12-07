@@ -1,0 +1,10 @@
+dist
+.astro
+.husky
+node_modules
+public
+pnpm-lock.yaml
+
+# Prettier rewrites Markdown inside MDX components (e.g. flattens lists)
+src/content/**/*.mdx
+.verify
