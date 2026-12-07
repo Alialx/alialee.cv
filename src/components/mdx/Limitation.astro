@@ -1,0 +1,10 @@
+---
+import Callout from "./Callout.astro"
+interface Props {
+  label?: string
+}
+---
+
+<Callout kind="limitation" {...Astro.props}>
+  <slot />
+</Callout>

@@ -1,0 +1,46 @@
+---
+// A grid of images. Children are <Image> elements (or anything).
+//   <Gallery caption="…">
+//     <Image src={a} alt="…" />
+//     <Image src={b} alt="…" />
+//   </Gallery>
+interface Props {
+  caption?: string
+  /** Columns on wider screens (default 2). */
+  cols?: 2 | 3
+}
+const { caption, cols = 2 } = Astro.props
+---
+
+<figure class="gallery" style={`--cols:${cols}`}>
+  <div class="grid">
+    <slot />
+  </div>
+  {caption && <figcaption class="media-caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .gallery {
+    margin-block: var(--s-32);
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--s-8);
+  }
+
+  @media (min-width: 600px) {
+    .grid {
+      grid-template-columns: repeat(var(--cols), 1fr);
+    }
+  }
+
+  .grid :global(img),
+  .grid :global(video) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--r-sm) !important;
+    border: 1px solid var(--border);
+  }
+</style>

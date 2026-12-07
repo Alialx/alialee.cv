@@ -1,0 +1,53 @@
+---
+// Full column width figure, numbered automatically ("Figure 1").
+// Use with an <Image> from astro:assets, an inline <svg>, or any element.
+interface Props {
+  caption: string
+  /** Set true for diagrams that should sit on --surface with padding. */
+  framed?: boolean
+}
+const { caption, framed = false } = Astro.props
+---
+
+<figure class="figure" data-framed={framed || undefined}>
+  <div class="figure-media">
+    <slot />
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .figure {
+    margin-block: var(--s-32);
+  }
+
+  .figure-media {
+    border-radius: var(--r-md);
+    overflow: hidden;
+  }
+
+  .figure[data-framed] .figure-media {
+    background: var(--surface);
+    padding: var(--s-24);
+  }
+
+  .figure-media :global(img),
+  .figure-media :global(svg) {
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  figcaption {
+    margin-top: var(--s-12);
+    font-size: var(--fs-12);
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+
+  figcaption::before {
+    counter-increment: figure;
+    content: "Figure " counter(figure) ". ";
+    color: var(--text);
+    font-weight: var(--fw-medium);
+  }
+</style>

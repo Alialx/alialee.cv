@@ -1,0 +1,52 @@
+---
+interface Props {
+  kind: "note" | "assumption" | "limitation" | "open-question"
+  label?: string
+}
+const labels = {
+  note: "Note",
+  assumption: "Assumption",
+  limitation: "Limitation",
+  "open-question": "Open question",
+}
+const { kind, label = labels[kind] } = Astro.props
+---
+
+<aside class="callout" data-kind={kind} aria-label={label}>
+  <p class="callout-label">{label}</p>
+  <div class="callout-body">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .callout {
+    margin-block: var(--s-24);
+    padding: var(--s-12) var(--s-16);
+    background: var(--surface);
+    border-left: 2px solid var(--border);
+    border-radius: var(--r-sm);
+    font-size: var(--fs-13);
+    line-height: 1.6;
+  }
+
+  .callout[data-kind="open-question"] {
+    border-left-color: var(--wip);
+  }
+
+  .callout-label {
+    font-size: var(--fs-11);
+    line-height: 1.4;
+    font-weight: var(--fw-medium);
+    color: var(--text-2);
+    margin-bottom: var(--s-4);
+  }
+
+  .callout[data-kind="open-question"] .callout-label {
+    color: var(--text);
+  }
+
+  .callout-body :global(> * + *) {
+    margin-top: var(--s-8);
+  }
+</style>

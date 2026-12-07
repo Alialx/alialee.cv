@@ -1,0 +1,31 @@
+---
+// Wrap a Markdown list to render it with → markers (Pleno-style key points).
+---
+
+<div class="key-points">
+  <slot />
+</div>
+
+<style>
+  .key-points :global(ul) {
+    list-style: none;
+    padding: 0;
+    margin-block: var(--s-16);
+  }
+
+  .key-points :global(li) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--s-8);
+    margin: 0;
+  }
+
+  .key-points :global(li + li) {
+    margin-top: var(--s-8);
+  }
+
+  .key-points :global(li)::before {
+    content: "→";
+    color: var(--text-3);
+  }
+</style>
