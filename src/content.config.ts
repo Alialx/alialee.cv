@@ -32,8 +32,6 @@ const projects = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
-      /** Shown after the name: "Radar — Solo build". */
-      role: z.string(),
       /** One plain sentence under the card. */
       summary: z.string(),
       year: z.number().int(),
@@ -50,8 +48,14 @@ const projects = defineCollection({
       featured: z.boolean().default(false),
       /** Lower comes first. */
       order: z.number().default(100),
-      /** An award or result, e.g. "Honourable mention". Optional. */
-      highlight: z.string().optional(),
+      /**
+       * Awards or results, each shown on its own line with a ✦. Optional.
+       * A list (highlights: [One, Two]) or a single line (highlights: One).
+       */
+      highlights: z
+        .union([z.string(), z.array(z.string())])
+        .default([])
+        .transform((h) => (typeof h === "string" ? [h] : h)),
       /** Cover image (card + top of the case study). Path relative to the .mdx. */
       cover: image().optional(),
       coverAlt: z.string().default(""),

@@ -15,7 +15,7 @@ import Toast from "@/components/Toast.astro"
 import SectionNav from "@/components/writing/SectionNav.astro"
 import WritingList from "@/components/writing/WritingList.astro"
 import Base from "@/layouts/Base.astro"
-import { linkLabels, type Project, statusLabel } from "@/lib/projects"
+import { linkLabels, type Project } from "@/lib/projects"
 import { getPosts, getSections } from "@/lib/writing"
 
 interface Props {
@@ -35,7 +35,6 @@ const related = (await getPosts()).filter((p) =>
 const links = (Object.keys(linkLabels) as (keyof typeof linkLabels)[])
   .filter((k) => data.links[k])
   .map((k) => ({ label: linkLabels[k], href: data.links[k]! }))
-const sourcePrivate = !data.links.repo
 
 const poster =
   data.cover && data.coverVideo
@@ -91,41 +90,28 @@ const poster =
           </button>
         </div>
 
-        {(data.stack.length > 0 || sourcePrivate) && (
-          <ul role="list" class="chips" aria-label="Stack">
+        <h1 class="post-title project-title">{data.title}</h1>
+        <p class="abstract">{data.summary}</p>
+        {data.stack.length > 0 && (
+          <ul role="list" class="tech" aria-label="Stack">
             {data.stack.map((s) => (
-              <li>
-                <span class="chip">{s}</span>
-              </li>
+              <li class="tech-item">{s}</li>
             ))}
-            {sourcePrivate && (
-              <li>
-                <span class="chip chip-private">Source private</span>
-              </li>
-            )}
           </ul>
         )}
-        <h1 class="post-title">{data.title}</h1>
-        <p class="abstract">{data.summary}</p>
 
-        <div class="post-meta">
-          <p class="meta">
-            {data.year}
-            <span aria-hidden="true"> · </span>
-            {data.role}
-            <span aria-hidden="true"> · </span>
-            <span class="status">
-              <span class="status-dot" data-status={data.status}></span>
-              {statusLabel[data.status]}
-            </span>
-            {data.draft && (
-              <>
-                <span aria-hidden="true"> · </span>Draft
-              </>
+        {(data.draft || data.highlights.length > 0) && (
+          <div class="post-meta">
+            {data.draft && <p class="meta">Draft</p>}
+            {data.highlights.length > 0 && (
+              <ul role="list" class="highlights" aria-label="Highlights">
+                {data.highlights.map((h) => (
+                  <li class="highlight">{h}</li>
+                ))}
+              </ul>
             )}
-          </p>
-          {data.highlight && <p class="highlight">{data.highlight}</p>}
-        </div>
+          </div>
+        )}
 
         {links.length > 0 && (
           <div class="post-actions">
@@ -222,20 +208,50 @@ const poster =
 </script>
 
 <style>
+  /* No tags above the title on projects, so it starts where they would */
+  .project-title {
+    margin-top: 0;
+  }
+
+  /* Stack: small, quiet outlined tags under the summary */
+  .tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+    margin-top: var(--s-8);
+  }
+
+  .tech-item {
+    font-family: var(--font-mono);
+    font-size: var(--fs-11);
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    color: var(--text-2);
+    padding: 0 6px;
+    border-radius: var(--r-pill);
+    box-shadow: inset 0 0 0 1px var(--border);
+    white-space: nowrap;
+  }
+
+  .highlights {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  /* Hanging ✦ so wrapped lines align with the text, not the star */
   .highlight {
+    position: relative;
+    padding-left: 1.2em;
     font-size: var(--fs-13);
     line-height: 1.5;
     color: var(--text);
   }
 
   .highlight::before {
-    content: "✦ ";
+    content: "✦";
+    position: absolute;
+    left: 0;
     color: var(--text-3);
-  }
-
-  .chip-private {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--border);
   }
 
   .hero-media,

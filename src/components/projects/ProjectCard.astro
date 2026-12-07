@@ -1,9 +1,9 @@
 ---
 /**
  * Project card: cover media (looping video or image) in a frame, then
- * "Name — role" and one plain sentence. 680px wide on desktop, so it extends
- * 30px past the text column on each side; the caption stays aligned with the
- * column. Hover: a soft --surface frame and a 2px lift.
+ * "Name" and one plain sentence. Same width as the text column, so the
+ * cover lines up with the text above and below it.
+ * Hover: a soft --surface frame and a 2px lift.
  */
 import { getImage, Picture } from "astro:assets"
 
@@ -17,10 +17,10 @@ interface Props {
 }
 
 const { project, eager = false, index = 0 } = Astro.props
-const { title, role, summary, cover, coverAlt, coverVideo } = project.data
+const { title, summary, cover, coverAlt, coverVideo } = project.data
 const poster =
   cover && coverVideo
-    ? await getImage({ src: cover, width: 1360, format: "webp" })
+    ? await getImage({ src: cover, width: 1240, format: "webp" })
     : undefined
 ---
 
@@ -51,8 +51,8 @@ const poster =
           src={cover}
           alt=""
           formats={["avif", "webp"]}
-          widths={[680, 1360]}
-          sizes="(min-width: 728px) 680px, 100vw"
+          widths={[620, 1240]}
+          sizes="(min-width: 660px) 620px, 100vw"
           loading={eager ? "eager" : "lazy"}
         />
       ) : (
@@ -63,7 +63,6 @@ const poster =
     </div>
     <p class="pcard-caption">
       <span class="pcard-name">{title}</span>
-      <span class="pcard-role"> — {role}</span>
     </p>
     <p class="pcard-summary">{summary}</p>
     {coverAlt && <span class="visually-hidden">Cover: {coverAlt}</span>}
@@ -77,16 +76,6 @@ const poster =
 <style>
   .pcard {
     position: relative;
-  }
-
-  @media (min-width: 728px) {
-    .pcard {
-      margin-inline: calc((var(--w-text) - var(--w-wide)) / 2);
-    }
-    .pcard-caption,
-    .pcard-summary {
-      padding-inline: calc((var(--w-wide) - var(--w-text)) / 2);
-    }
   }
 
   .pcard-link {
@@ -156,7 +145,6 @@ const poster =
     font-weight: var(--fw-medium);
   }
 
-  .pcard-role,
   .pcard-summary {
     color: var(--text-2);
   }
