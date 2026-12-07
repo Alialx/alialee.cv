@@ -1,0 +1,249 @@
+---
+import ThemeToggle from "./ThemeToggle.astro"
+
+const path = Astro.url.pathname.replace(/\/$/, "") || "/"
+
+const items = [
+  { href: "/", label: "Home", icon: "home" },
+  { href: "/writing", label: "Writing", icon: "writing" },
+  { href: "/projects", label: "Projects", icon: "projects" },
+  { href: "/setup", label: "Setup", icon: "setup" },
+  { href: "/cv", label: "CV", icon: "cv" },
+] as const
+
+const isActive = (href: string) =>
+  href === "/" ? path === "/" : path === href || path.startsWith(href + "/")
+---
+
+<nav class="dock" aria-label="Site" data-dock>
+  <ul role="list" class="dock-list">
+    {items.map((item) => (
+      <li class="dock-item">
+        <a
+          href={item.href}
+          class="dock-btn"
+          aria-label={item.label}
+          aria-current={isActive(item.href) ? "page" : undefined}
+        >
+          <svg
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            {item.icon === "home" && (
+              <>
+                <path d="M3.5 8.5 10 3l6.5 5.5" />
+                <path d="M5 7.5V16a.5.5 0 0 0 .5.5h3V12h3v4.5h3a.5.5 0 0 0 .5-.5V7.5" />
+              </>
+            )}
+            {item.icon === "writing" && (
+              <>
+                <path d="M13.5 3.5l3 3L8 15l-3.5.5L5 12z" />
+                <path d="M11.5 5.5l3 3" />
+              </>
+            )}
+            {item.icon === "projects" && (
+              <>
+                <rect x="3" y="3" width="6" height="6" rx="1.5" />
+                <rect x="11" y="3" width="6" height="6" rx="1.5" />
+                <rect x="3" y="11" width="6" height="6" rx="1.5" />
+                <rect x="11" y="11" width="6" height="6" rx="1.5" />
+              </>
+            )}
+            {item.icon === "setup" && (
+              <>
+                <rect x="2.5" y="3.5" width="15" height="10" rx="1.5" />
+                <path d="M7 16.5h6M10 13.5v3" />
+              </>
+            )}
+            {item.icon === "cv" && (
+              <>
+                <path d="M5.5 2.5h6l3 3v11a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1z" />
+                <path d="M11.5 2.5v3h3" />
+                <path d="M7.5 10h5M7.5 13h5" />
+              </>
+            )}
+          </svg>
+          <span class="dock-tip" aria-hidden="true">
+            {item.label}
+          </span>
+        </a>
+      </li>
+    ))}
+    <li class="dock-sep" aria-hidden="true"></li>
+    <li class="dock-item dock-item--theme">
+      <ThemeToggle />
+    </li>
+  </ul>
+</nav>
+
+<style>
+  .dock {
+    position: fixed;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 50;
+    translate: -50% 0;
+    transition: translate var(--dur-med) var(--ease-out);
+  }
+
+  .dock[data-hidden] {
+    translate: -50% calc(100% + 32px);
+  }
+
+  .dock-list {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    block-size: 48px;
+    padding: 6px;
+    border-radius: var(--r-dock);
+    background: var(--dock-bg);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: var(--shadow-dock);
+    border: 1px solid var(--border);
+  }
+
+  .dock-item {
+    position: relative;
+    display: flex;
+    transition: transform var(--dur-med) var(--ease-spring);
+    transform-origin: 50% 100%;
+  }
+
+  /* macOS-style magnify: hovered icon 1.15, neighbours 1.05 */
+  @media (hover: hover) {
+    .dock-item:hover {
+      transform: scale(1.15);
+    }
+    .dock-item:hover + .dock-item,
+    .dock-item:has(+ .dock-item:hover) {
+      transform: scale(1.05);
+    }
+  }
+
+  :global(html:not(.js)) .dock-sep,
+  :global(html:not(.js)) .dock-item--theme {
+    display: none;
+  }
+
+  .dock-sep {
+    inline-size: 1px;
+    block-size: 20px;
+    background: var(--border);
+    margin-inline: var(--s-4);
+  }
+
+  .dock-btn,
+  .dock-item :global(.theme-toggle) {
+    display: grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 12px;
+    color: var(--text-2);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .dock-btn:hover,
+  .dock-item :global(.theme-toggle:hover) {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .dock-btn[aria-current="page"] {
+    color: var(--accent);
+  }
+
+  .dock-btn[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    bottom: -3px;
+    left: 50%;
+    inline-size: 4px;
+    block-size: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .dock-tip,
+  .dock-item :global(.dock-tip) {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    translate: -50% 4px;
+    font-size: var(--fs-12);
+    line-height: 1;
+    font-weight: var(--fw-medium);
+    color: var(--pill-fg);
+    background: var(--pill-bg);
+    padding: 6px var(--s-8);
+    border-radius: var(--r-pill);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      translate var(--dur-fast) var(--ease-out);
+  }
+
+  .dock-item:hover .dock-tip,
+  .dock-item:focus-within .dock-tip,
+  .dock-item:hover :global(.dock-tip),
+  .dock-item:focus-within :global(.dock-tip) {
+    opacity: 1;
+    translate: -50% 0;
+  }
+
+  /* Tooltips are scaled with the icon; keep them a fixed size */
+  .dock-item:hover .dock-tip {
+    scale: calc(1 / 1.15);
+    transform-origin: 50% 100%;
+  }
+</style>
+
+<script>
+  // Mobile: hide the dock on scroll down, show it on scroll up.
+  const dock = document.querySelector<HTMLElement>("[data-dock]")
+  const mq = window.matchMedia("(max-width: 599px)")
+  let lastY = window.scrollY
+  let ticking = false
+
+  const update = () => {
+    ticking = false
+    if (!dock) return
+    const y = window.scrollY
+    const nearBottom =
+      window.innerHeight + y >= document.documentElement.scrollHeight - 8
+    if (!mq.matches || y < 64 || y < lastY || nearBottom) {
+      delete dock.dataset.hidden
+    } else if (y > lastY + 4) {
+      dock.dataset.hidden = ""
+    }
+    lastY = y
+  }
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        ticking = true
+        requestAnimationFrame(update)
+      }
+    },
+    { passive: true }
+  )
+
+  // Never leave the dock hidden while keyboard focus is inside it.
+  dock?.addEventListener("focusin", () => delete dock.dataset.hidden)
+</script>

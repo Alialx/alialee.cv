@@ -1,0 +1,292 @@
+/* Post body. Loaded only on writing and project pages. */
+
+.prose {
+  font-size: var(--fs-14);
+  line-height: 1.7;
+  counter-reset: figure;
+}
+
+.prose > * + * {
+  margin-top: var(--s-12);
+}
+
+.prose h2 {
+  font-size: var(--fs-15);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  margin-top: var(--s-32);
+  margin-bottom: var(--s-8);
+}
+
+.prose h3 {
+  font-size: var(--fs-14);
+  line-height: 1.5;
+  margin-top: var(--s-24);
+  margin-bottom: var(--s-4);
+}
+
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: 0;
+}
+
+.prose :is(h2, h3, h4) {
+  scroll-margin-top: var(--s-96);
+}
+
+.prose strong {
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+/* Paragraphs set in --text-2 with bold named concepts, for scanning */
+.prose .muted,
+.prose .muted p {
+  color: var(--text-2);
+}
+
+/* Ordinary lists: small --text-3 dots */
+.prose :not(.key-points) > ul:not([role="list"], .contains-task-list) {
+  list-style: none;
+  padding-left: var(--s-16);
+}
+
+.prose :not(.key-points) > ul:not([role="list"], .contains-task-list) > li {
+  position: relative;
+}
+
+.prose
+  :not(.key-points)
+  > ul:not([role="list"], .contains-task-list)
+  > li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--s-12));
+  top: 0.75em;
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+
+.prose ol {
+  padding-left: var(--s-24);
+}
+
+.prose ol > li::marker {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.prose li + li {
+  margin-top: var(--s-8);
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: var(--s-8);
+}
+
+.prose blockquote {
+  border-left: 2px solid var(--border);
+  padding-left: var(--s-16);
+  color: var(--text-2);
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin-block: var(--s-48);
+}
+
+/* Inline code */
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--surface-2);
+  border-radius: 4px;
+  padding: 0.1em 0.3em;
+}
+
+/* Code blocks (Shiki dual theme, see src/lib/shiki-code-block.mjs) */
+.code-block {
+  margin-block: var(--s-24);
+  background: var(--surface);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8);
+  min-block-size: 32px;
+  padding: 0 var(--s-8) 0 var(--s-16);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+
+.code-title {
+  color: var(--text);
+}
+
+.copy-btn {
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  line-height: 1;
+  color: var(--text-2);
+  padding: var(--s-8);
+  border-radius: 6px;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.copy-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+html:not(.js) .copy-btn {
+  display: none;
+}
+
+.code-block pre {
+  margin: 0;
+  padding: var(--s-16);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  line-height: 1.6;
+  background: transparent !important;
+  tab-size: 2;
+}
+
+.code-block pre code {
+  font-family: inherit;
+}
+
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+}
+
+:root[data-theme="dark"] .astro-code,
+:root[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .astro-code,
+  :root:not([data-theme="light"]) .astro-code span {
+    color: var(--shiki-dark);
+    font-style: var(--shiki-dark-font-style);
+    font-weight: var(--shiki-dark-font-weight);
+  }
+}
+
+/* Monochrome pages: code stays black and white too */
+:root[data-mono] .astro-code,
+:root[data-mono] .astro-code span {
+  color: var(--text);
+}
+
+:root[data-mono] .astro-code .line > span[style*="--shiki-light:#6A737D"] {
+  color: var(--text-2);
+}
+
+/* Maths (KaTeX, rendered at build time) */
+.prose .katex {
+  font-size: 1.05em;
+  color: var(--text);
+}
+
+.prose .katex-display {
+  margin-block: var(--s-24);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: var(--s-4);
+}
+
+/* Tables */
+.prose table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-13);
+  display: block;
+  overflow-x: auto;
+}
+
+.prose th,
+.prose td {
+  text-align: left;
+  padding: var(--s-8) var(--s-12) var(--s-8) 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.prose th {
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+}
+
+/* Footnotes */
+.prose [data-footnote-ref] {
+  font-family: var(--font-mono);
+  font-size: 0.75em;
+  color: var(--accent);
+  padding-inline: 1px;
+}
+
+.prose .footnotes {
+  margin-top: var(--s-48);
+  padding-top: var(--s-24);
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.prose .footnotes ol {
+  padding-left: var(--s-16);
+}
+
+.prose .footnotes .sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.prose [data-footnote-backref] {
+  font-family: var(--font-mono);
+  color: var(--text-3);
+}
+
+.prose img {
+  border-radius: var(--r-md);
+}
+
+/* Captions for Screenshot, Video and Gallery: numbered with Figure */
+.media-caption {
+  margin-top: var(--s-12);
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.media-caption::before {
+  counter-increment: figure;
+  content: "Figure " counter(figure) ". ";
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}

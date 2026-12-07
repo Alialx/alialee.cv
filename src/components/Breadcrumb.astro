@@ -1,0 +1,107 @@
+---
+/**
+ * Standard page header, identical on every page so "Alia" never moves:
+ *   Home      Alia
+ *   Writing   Alia — Writing
+ *   Post      Alia — Writing / Title
+ *
+ * With no items (home) the name is the page's <h1>; otherwise it links home and
+ * the trail is a breadcrumb. The last item truncates to one line.
+ * Always render it as the first thing in the 620px column.
+ */
+import { site } from "@/data/site"
+
+interface Props {
+  items?: { label: string; href?: string }[]
+}
+
+const { items = [] } = Astro.props
+---
+
+{items.length === 0 ? (
+  <h1 class="crumbs-row crumb-name">{site.name}</h1>
+) : (
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol role="list" class="crumbs-row">
+      <li class="crumb-home">
+        <a class="link crumb-name" href="/">
+          {site.name}
+        </a>
+      </li>
+      {items.map((item, i) => {
+        const last = i === items.length - 1
+        return (
+          <li class:list={["crumb", { "crumb-last": last }]}>
+            <span class="sep" aria-hidden="true">
+              {i === 0 ? "—" : "/"}
+            </span>
+            {item.href && !last ? (
+              <a class="crumb-link" href={item.href}>
+                {item.label}
+              </a>
+            ) : (
+              <span aria-current="page" title={item.label}>
+                {item.label}
+              </span>
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  </nav>
+)}
+
+<style>
+  /* Shared metrics: the name sits on the same line box on every page */
+  .crumbs-row {
+    display: flex;
+    align-items: baseline;
+    min-inline-size: 0;
+    margin: 0;
+    font-size: var(--fs-14);
+    line-height: 1.5;
+    font-weight: var(--fw-regular);
+    letter-spacing: 0;
+    color: var(--text-2);
+  }
+
+  .crumb-name {
+    font-weight: var(--fw-medium);
+    color: var(--text);
+  }
+
+  .crumbs {
+    min-inline-size: 0;
+  }
+
+  li {
+    display: flex;
+    align-items: baseline;
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .sep {
+    margin-inline: var(--s-8);
+    color: var(--text-3);
+  }
+
+  .crumb-link {
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .crumb-link:hover {
+    color: var(--text);
+  }
+
+  /* The current page shrinks and truncates; the rest stay whole */
+  .crumb-last {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+
+  .crumb-last span[aria-current] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>

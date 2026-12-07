@@ -1,0 +1,110 @@
+---
+import { site, socials } from "@/data/site"
+
+const links = [
+  { label: "Writing", href: "/writing" },
+  { label: "Projects", href: "/projects" },
+  { label: "Setup", href: "/setup" },
+  { label: "CV", href: "/cv" },
+  ...socials.map((s) => ({ label: s.label, href: s.href, todo: s.todo })),
+  { label: "Email", href: `mailto:${site.email}` },
+  { label: "RSS", href: "/rss.xml" },
+]
+
+// "Updated" is the month of the last build.
+const updated = new Intl.DateTimeFormat(site.locale, {
+  month: "long",
+  year: "numeric",
+  timeZone: site.timeZone,
+}).format(new Date())
+---
+
+<footer class="footer col">
+  <ul role="list" class="footer-links">
+    {links.map((l) => (
+      <li>
+        <a
+          class="link"
+          href={l.href}
+          {...(l.href.startsWith("http") ? { rel: "me noopener" } : {})}
+        >
+          {l.label}
+        </a>
+        {"todo" in l && l.todo && <span class="todo">TODO</span>}
+      </li>
+    ))}
+  </ul>
+  <div class="footer-meta meta">
+    <span>
+      {site.location}
+      <span
+        class="clock"
+        data-clock
+        data-tz={site.timeZone}
+        aria-live="off"
+      ></span>
+    </span>
+    <span>Updated {updated}</span>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: var(--s-96);
+    padding-top: var(--s-24);
+    border-top: 1px solid var(--border);
+    display: grid;
+    gap: var(--s-16);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-8) var(--s-16);
+    font-size: var(--fs-14);
+  }
+
+  .footer-links li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-4);
+  }
+
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-8);
+  }
+
+  /* Reserve the clock's width so it doesn't shift the line when it appears */
+  .clock {
+    display: inline-block;
+    min-inline-size: 9ch;
+  }
+
+  .clock:not(:empty)::before {
+    content: "· ";
+  }
+</style>
+
+<script>
+  const el = document.querySelector<HTMLElement>("[data-clock]")
+  if (el) {
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: el.dataset.tz,
+    })
+    const tick = () => {
+      el.textContent = fmt.format(new Date())
+    }
+    tick()
+    // Update on the minute boundary, then every minute.
+    const msToMinute = 60_000 - (Date.now() % 60_000)
+    setTimeout(() => {
+      tick()
+      setInterval(tick, 60_000)
+    }, msToMinute)
+  }
+</script>

@@ -1,0 +1,36 @@
+---
+// Status-pill style toast. Announced politely to screen readers.
+---
+
+<div class="toast" role="status" aria-live="polite" data-toast></div>
+
+<style>
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(16px + 48px + 16px + env(safe-area-inset-bottom));
+    z-index: 80;
+    translate: -50% 8px;
+    font-size: var(--fs-13);
+    line-height: 1;
+    font-weight: var(--fw-medium);
+    color: var(--pill-fg);
+    background: var(--pill-bg);
+    padding: var(--s-8) var(--s-12);
+    border-radius: var(--r-pill);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--dur-med) var(--ease-out),
+      translate var(--dur-med) var(--ease-spring);
+  }
+
+  .toast:empty {
+    padding: 0;
+  }
+
+  .toast[data-show] {
+    opacity: 1;
+    translate: -50% 0;
+  }
+</style>

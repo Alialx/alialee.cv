@@ -1,0 +1,214 @@
+/* Shared layout for long-form pages: writing posts and project case studies. */
+
+/* Text scrolling under the top edge fades out */
+.post-fade {
+  position: fixed;
+  inset: 0 0 auto;
+  block-size: var(--s-48);
+  z-index: 20;
+  pointer-events: none;
+  background: linear-gradient(var(--bg), transparent);
+}
+
+.post-grid {
+  display: grid;
+  grid-template-columns: minmax(0, var(--w-text));
+  justify-content: center;
+}
+
+/* The article is always centred, exactly like every other page's column,
+   so the header ("Alia — …") never moves. The rail lives in the left margin. */
+@media (min-width: 1100px) {
+  .post-grid {
+    grid-template-columns: 1fr minmax(0, var(--w-text)) 1fr;
+  }
+  .post {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.post {
+  min-inline-size: 0;
+}
+
+/* Header */
+.post-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-16);
+  margin-bottom: var(--s-24);
+}
+
+/* 36px target that doesn't change the header row's height (21px) */
+.icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+  margin-block: calc((21px - 36px) / 2);
+  margin-right: -9px;
+  border-radius: var(--r-sm);
+  color: var(--text-2);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+html:not(.js) .icon-btn {
+  display: none;
+}
+
+.post-title {
+  margin-top: var(--s-12);
+  font-size: var(--fs-18);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 600px) {
+  .post-title {
+    font-size: var(--fs-20);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+}
+
+.abstract {
+  margin-top: var(--s-8);
+  font-size: var(--fs-14);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.post-meta {
+  margin-top: var(--s-16);
+  display: grid;
+  gap: var(--s-12);
+}
+
+.post-meta .meta {
+  font-size: var(--fs-11);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+}
+
+.chip {
+  font-size: var(--fs-11);
+  padding: 3px 7px;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+a.chip:hover {
+  background: var(--border);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.post-actions {
+  margin-top: var(--s-24);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-8);
+}
+
+.btn {
+  display: grid;
+  place-items: center;
+  block-size: 36px;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.btn:hover {
+  background: var(--surface-2);
+}
+
+.hero {
+  margin-top: var(--s-32);
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.post-header {
+  margin-bottom: var(--s-48);
+}
+
+/* End of article */
+.post-end {
+  margin-top: var(--s-64);
+}
+
+.post-end > * {
+  padding-block: var(--s-48);
+  border-top: 1px solid var(--border);
+}
+
+.post-end > *:last-child {
+  padding-bottom: 0;
+}
+
+.post-end .end-label {
+  font-size: var(--fs-12);
+  line-height: 1.4;
+  font-weight: var(--fw-medium);
+  color: var(--text-3);
+}
+
+.prevnext {
+  display: grid;
+  gap: var(--s-16);
+}
+
+@media (min-width: 600px) {
+  .prevnext {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.pn {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-16);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  transition: background-color var(--dur-med) var(--ease-out);
+}
+
+.pn:hover {
+  background: var(--surface);
+}
+
+.pn-next {
+  text-align: right;
+  grid-column: -2;
+}
+
+.pn-dir {
+  font-size: var(--fs-11);
+  color: var(--text-3);
+}
+
+.pn-title {
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  line-height: 1.4;
+}
