@@ -1,0 +1,120 @@
+---
+title: Why naive trend tests overstate confidence on climate data
+description: "TODO: 1–2 sentence abstract. Placeholder: what the note shows about trend tests on autocorrelated climate series, and why it matters for tools like Radar."
+date: 2026-12-03
+type: research-note
+topics: [statistics, maths, climate]
+status: draft
+featured: true
+projects: [radar]
+# doi: 10.5281/zenodo.0000000   # add when published on Zenodo
+# code: https://example.com/notebook
+---
+
+{/* Layout example only. Headings, placeholders, one equation and one code block. Replace every TODO with the real content. */}
+
+## Question
+
+TODO: state the question in one or two sentences. Placeholder paragraph to show the reading measure and spacing of body text at this size.
+
+<KeyPoints>
+- TODO: key point one
+- TODO: key point two
+- TODO: key point three
+</KeyPoints>
+
+## Background
+
+TODO: background paragraph. Placeholder text so the section has some length and the progress bar has something to fill as you scroll through it. Mention a **named concept** in bold where it helps scanning.
+
+TODO: second background paragraph with a footnote.[^1]
+
+<Note>TODO: a short note that sits beside the main argument.</Note>
+
+## Method
+
+TODO: describe the data and the test. Placeholder paragraph.
+
+### Data
+
+TODO: which variables, regions and periods. Placeholder paragraph.
+
+- TODO: dataset one
+- TODO: dataset two
+
+### Test statistic
+
+TODO: introduce the statistic. Example inline maths: the lag-1 autocorrelation $\rho_1$ and series length $n$. Example display equation (the usual effective sample size under AR(1) noise):
+
+$$
+n_{\text{eff}} = n \, \frac{1 - \rho_1}{1 + \rho_1}
+$$
+
+<Assumption>TODO: state the assumption the method relies on.</Assumption>
+
+## Results
+
+TODO: summarise the results. Placeholder paragraph.
+
+### Example code
+
+TODO: say what the snippet does. Example code block:
+
+```python title="trend.py"
+import numpy as np
+from scipy import stats
+
+# TODO: replace with the real analysis
+def naive_trend(y: np.ndarray):
+    t = np.arange(len(y))
+    res = stats.linregress(t, y)
+    return res.slope, res.pvalue
+```
+
+### Figure
+
+<Figure caption="TODO: figure caption. Placeholder graphic, not data." framed>
+  <svg viewBox="0 0 560 160" role="img" aria-label="Placeholder figure">
+    <line
+      x1="0"
+      y1="140"
+      x2="560"
+      y2="140"
+      stroke="var(--border)"
+      stroke-width="1"
+    />
+    <polyline
+      fill="none"
+      stroke="var(--text-3)"
+      stroke-width="1.5"
+      stroke-dasharray="4 4"
+      points="0,120 560,40"
+    />
+    <text
+      x="280"
+      y="90"
+      text-anchor="middle"
+      fill="var(--text-3)"
+      font-family="var(--font-mono)"
+      font-size="12"
+    >
+      TODO: figure
+    </text>
+  </svg>
+</Figure>
+
+## Limitations
+
+TODO: limitations paragraph. Placeholder.
+
+<Limitation>TODO: the main limitation, stated plainly.</Limitation>
+
+## Open questions
+
+TODO: what this raises. Placeholder paragraph.
+
+<OpenQuestion>
+  TODO: the open question this note leaves for future work.
+</OpenQuestion>
+
+[^1]: TODO: footnote text.
